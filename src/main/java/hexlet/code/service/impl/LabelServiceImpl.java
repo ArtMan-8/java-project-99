@@ -3,10 +3,12 @@ package hexlet.code.service.impl;
 import hexlet.code.dto.Label.LabelCreateDTO;
 import hexlet.code.dto.Label.LabelResponseDTO;
 import hexlet.code.dto.Label.LabelUpdateDTO;
+import hexlet.code.exception.LabelHasTasksException;
 import hexlet.code.exception.ResourceNotFoundException;
 import hexlet.code.mapper.LabelMapper;
 import hexlet.code.model.Label;
 import hexlet.code.repository.LabelRepository;
+import hexlet.code.repository.TaskRepository;
 import hexlet.code.service.LabelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LabelServiceImpl implements LabelService {
     private final LabelRepository labelRepository;
+    private final TaskRepository taskRepository;
     private final LabelMapper labelMapper;
 
     @Override
@@ -53,6 +56,10 @@ public class LabelServiceImpl implements LabelService {
 
     @Override
     public void deleteLabel(Long id) {
+        if (taskRepository.existsByLabelsId(id)) {
+            throw new LabelHasTasksException("Label has associated tasks and cannot be deleted");
+        }
+
         labelRepository.deleteById(id);
     }
 }

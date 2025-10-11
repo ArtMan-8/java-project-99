@@ -5,14 +5,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import hexlet.code.dto.TaskStatus.TaskStatusCreateDTO;
 import hexlet.code.dto.TaskStatus.TaskStatusUpdateDTO;
 import hexlet.code.util.TestDataFactory;
+import hexlet.code.repository.TaskStatusRepository;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,13 +26,23 @@ import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Transactional
 class TaskStatusControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private TaskStatusRepository taskStatusRepository;
+
+    @AfterEach
+    void cleanup() {
+        List<String> defaultSlugs = List.of("draft", "to_review", "to_be_fixed", "to_publish", "published");
+        taskStatusRepository.findAll().stream()
+            .filter(status -> !defaultSlugs.contains(status.getSlug()))
+            .forEach(status -> taskStatusRepository.deleteById(status.getId()));
+    }
 
 
     @Test
@@ -75,11 +87,23 @@ class TaskStatusControllerTest {
 
     @Test
     void shouldUpdateTaskStatusSuccessfully() throws Exception {
+        TaskStatusCreateDTO createTaskStatus = TestDataFactory.createValidTaskStatus("Тестовый статус", "test_status");
+        String createResponse = mockMvc.perform(post("/api/task_statuses")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createTaskStatus)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long taskStatusId = objectMapper.readTree(createResponse).get("id").asLong();
+
         TaskStatusUpdateDTO taskStatus = new TaskStatusUpdateDTO();
         taskStatus.setName("Обновленный статус");
         taskStatus.setSlug("updated_status");
 
-        String response = mockMvc.perform(put("/api/task_statuses/1")
+        String response = mockMvc.perform(put("/api/task_statuses/" + taskStatusId)
                 .with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(taskStatus)))

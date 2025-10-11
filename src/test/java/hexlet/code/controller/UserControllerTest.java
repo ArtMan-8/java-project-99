@@ -3,16 +3,19 @@ package hexlet.code.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import hexlet.code.dto.User.UserCreateDTO;
+import hexlet.code.dto.User.UserResponseDTO;
 import hexlet.code.dto.User.UserUpdateDTO;
+import hexlet.code.mapper.UserMapper;
+import hexlet.code.repository.UserRepository;
 import hexlet.code.util.TestDataFactory;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -22,15 +25,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 
+import java.util.List;
+
 @SpringBootTest
 @AutoConfigureMockMvc
-@Transactional
 class UserControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @AfterEach
+    void cleanup() {
+        userRepository.findAll().stream()
+            .filter(user -> !user.getEmail().equals("hexlet@example.com"))
+            .forEach(user -> userRepository.deleteById(user.getId()));
+    }
 
     @Test
     void shouldCreateAndGetUserById() throws Exception {
@@ -66,9 +83,18 @@ class UserControllerTest {
 
     @Test
     void shouldGetAllUsers() throws Exception {
-        mockMvc.perform(get("/api/users")
+        List<UserResponseDTO> expectedUsers = userMapper.toResponseDTOList(userRepository.findAll());
+
+        String response = mockMvc.perform(get("/api/users")
                 .with(jwt()))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+
+        String expectedJson = objectMapper.writeValueAsString(expectedUsers);
+        assertThatJson(response).isEqualTo(expectedJson);
     }
 
     @Test

@@ -5,14 +5,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import hexlet.code.dto.Label.LabelCreateDTO;
 import hexlet.code.dto.Label.LabelUpdateDTO;
 import hexlet.code.util.TestDataFactory;
+import hexlet.code.repository.LabelRepository;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,13 +26,23 @@ import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Transactional
 class LabelControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private LabelRepository labelRepository;
+
+    @AfterEach
+    void cleanup() {
+        List<String> defaultLabels = List.of("bug", "feature", "enhancement", "documentation", "urgent");
+        labelRepository.findAll().stream()
+            .filter(label -> !defaultLabels.contains(label.getName()))
+            .forEach(label -> labelRepository.deleteById(label.getId()));
+    }
 
     @Test
     void shouldCreateAndGetLabelById() throws Exception {

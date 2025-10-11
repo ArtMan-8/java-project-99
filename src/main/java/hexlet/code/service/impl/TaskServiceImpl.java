@@ -6,7 +6,6 @@ import hexlet.code.dto.Task.TaskResponseDTO;
 import hexlet.code.dto.Task.TaskUpdateDTO;
 import hexlet.code.exception.ResourceNotFoundException;
 import hexlet.code.mapper.TaskMapper;
-import hexlet.code.model.Label;
 import hexlet.code.model.Task;
 import hexlet.code.model.TaskStatus;
 import hexlet.code.model.User;
@@ -21,9 +20,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Service
 @Transactional
@@ -65,16 +62,7 @@ public class TaskServiceImpl implements TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("TaskStatus not found with slug: " + statusName));
         task.setTaskStatus(taskStatus);
 
-        var taskLabelIds = taskCreateDTO.getTaskLabelIds();
-        if (taskLabelIds != null && !taskLabelIds.isEmpty()) {
-            Set<Label> labels = new HashSet<>();
-            for (Long labelId : taskLabelIds) {
-                Label label = labelRepository.findById(labelId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Label not found with id: " + labelId));
-                labels.add(label);
-            }
-            task.setLabels(labels);
-        }
+        task.setLabels(taskMapper.getLabels(taskCreateDTO.getTaskLabelIds(), labelRepository));
 
         Task savedTask = taskRepository.save(task);
         return taskMapper.toResponseDTO(savedTask);
@@ -102,13 +90,7 @@ public class TaskServiceImpl implements TaskService {
         }
 
         if (taskUpdateDTO.getTaskLabelIds() != null) {
-            Set<Label> labels = new HashSet<>();
-            for (Long labelId : taskUpdateDTO.getTaskLabelIds()) {
-                Label label = labelRepository.findById(labelId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Label not found with id: " + labelId));
-                labels.add(label);
-            }
-            task.setLabels(labels);
+            task.setLabels(taskMapper.getLabels(taskUpdateDTO.getTaskLabelIds(), labelRepository));
         }
 
         Task savedTask = taskRepository.save(task);
