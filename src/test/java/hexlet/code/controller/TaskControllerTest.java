@@ -3,14 +3,14 @@ package hexlet.code.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import hexlet.code.dto.Task.TaskCreateDTO;
+import hexlet.code.dto.Task.TaskFilterDTO;
 import hexlet.code.dto.Task.TaskUpdateDTO;
 import hexlet.code.util.TestDataFactory;
 import hexlet.code.repository.TaskRepository;
+import hexlet.code.service.TaskService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +36,9 @@ class TaskControllerTest {
 
     @Autowired
     private TaskRepository taskRepository;
+
+    @Autowired
+    private TaskService taskService;
 
     @AfterEach
     void cleanup() {
@@ -81,9 +84,32 @@ class TaskControllerTest {
 
     @Test
     void shouldGetAllTasks() throws Exception {
-        mockMvc.perform(get("/api/tasks")
+        // подготовка данных
+        var task1 = TestDataFactory.createValidTask("AllTasks #1");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task1)))
+                .andExpect(status().isCreated());
+
+        var task2 = TestDataFactory.createValidTask("AllTasks #2");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task2)))
+                .andExpect(status().isCreated());
+
+        var expected = taskService.getAllTasks(new TaskFilterDTO());
+
+        String response = mockMvc.perform(get("/api/tasks")
                 .with(jwt()))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String expectedJson = objectMapper.writeValueAsString(expected);
+        assertThatJson(response).isEqualTo(expectedJson);
     }
 
     @Test
@@ -215,19 +241,6 @@ class TaskControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(updateTask)))
                 .andExpect(status().isNotFound());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-        "titleCont=Test",
-        "status=draft",
-        "assigneeId=1",
-        "titleCont=Test&status=draft"
-    })
-    void shouldGetFilteredTasks(String filter) throws Exception {
-        mockMvc.perform(get("/api/tasks?" + filter)
-                .with(jwt()))
-                .andExpect(status().isOk());
     }
 
     @Test

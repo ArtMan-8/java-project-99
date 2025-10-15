@@ -7,12 +7,7 @@ import hexlet.code.dto.Task.TaskUpdateDTO;
 import hexlet.code.exception.ResourceNotFoundException;
 import hexlet.code.mapper.TaskMapper;
 import hexlet.code.model.Task;
-import hexlet.code.model.TaskStatus;
-import hexlet.code.model.User;
-import hexlet.code.repository.LabelRepository;
 import hexlet.code.repository.TaskRepository;
-import hexlet.code.repository.TaskStatusRepository;
-import hexlet.code.repository.UserRepository;
 import hexlet.code.service.TaskService;
 import hexlet.code.specification.TaskSpecification;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +22,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TaskServiceImpl implements TaskService {
     private final TaskRepository taskRepository;
-    private final UserRepository userRepository;
-    private final TaskStatusRepository taskStatusRepository;
-    private final LabelRepository labelRepository;
     private final TaskMapper taskMapper;
 
     @Override
@@ -49,21 +41,6 @@ public class TaskServiceImpl implements TaskService {
     @Override
     public TaskResponseDTO createTask(TaskCreateDTO taskCreateDTO) {
         Task task = taskMapper.toEntity(taskCreateDTO);
-
-        var assigneeId = taskCreateDTO.getAssigneeId();
-        if (assigneeId != null) {
-            User assignee = userRepository.findById(assigneeId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + assigneeId));
-            task.setAssignee(assignee);
-        }
-
-        var statusName = taskCreateDTO.getStatus();
-        TaskStatus taskStatus = taskStatusRepository.findBySlug(statusName)
-            .orElseThrow(() -> new ResourceNotFoundException("TaskStatus not found with slug: " + statusName));
-        task.setTaskStatus(taskStatus);
-
-        task.setLabels(taskMapper.getLabels(taskCreateDTO.getTaskLabelIds(), labelRepository));
-
         Task savedTask = taskRepository.save(task);
         return taskMapper.toResponseDTO(savedTask);
     }
@@ -74,24 +51,6 @@ public class TaskServiceImpl implements TaskService {
             .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + id));
 
         taskMapper.updateEntity(taskUpdateDTO, task);
-
-        var assigneeId = taskUpdateDTO.getAssigneeId();
-        if (assigneeId != null) {
-            User assignee = userRepository.findById(assigneeId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + assigneeId));
-            task.setAssignee(assignee);
-        }
-
-        var statusName = taskUpdateDTO.getStatus();
-        if (statusName != null) {
-            TaskStatus taskStatus = taskStatusRepository.findBySlug(statusName)
-                .orElseThrow(() -> new ResourceNotFoundException("TaskStatus not found with slug: " + statusName));
-            task.setTaskStatus(taskStatus);
-        }
-
-        if (taskUpdateDTO.getTaskLabelIds() != null) {
-            task.setLabels(taskMapper.getLabels(taskUpdateDTO.getTaskLabelIds(), labelRepository));
-        }
 
         Task savedTask = taskRepository.save(task);
         return taskMapper.toResponseDTO(savedTask);

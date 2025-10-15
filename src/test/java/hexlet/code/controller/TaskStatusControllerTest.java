@@ -6,6 +6,7 @@ import hexlet.code.dto.TaskStatus.TaskStatusCreateDTO;
 import hexlet.code.dto.TaskStatus.TaskStatusUpdateDTO;
 import hexlet.code.util.TestDataFactory;
 import hexlet.code.repository.TaskStatusRepository;
+import hexlet.code.mapper.TaskStatusMapper;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ class TaskStatusControllerTest {
     @Autowired
     private TaskStatusRepository taskStatusRepository;
 
+    @Autowired
+    private TaskStatusMapper taskStatusMapper;
+
     @AfterEach
     void cleanup() {
         List<String> defaultSlugs = List.of("draft", "to_review", "to_be_fixed", "to_publish", "published");
@@ -65,9 +69,17 @@ class TaskStatusControllerTest {
 
     @Test
     void shouldGetAllTaskStatuses() throws Exception {
-        mockMvc.perform(get("/api/task_statuses")
+        var expected = taskStatusMapper.toResponseDTOList(taskStatusRepository.findAll());
+
+        String response = mockMvc.perform(get("/api/task_statuses")
                 .with(jwt()))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String expectedJson = objectMapper.writeValueAsString(expected);
+        assertThatJson(response).isEqualTo(expectedJson);
     }
 
     @Test

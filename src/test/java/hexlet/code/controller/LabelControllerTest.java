@@ -6,6 +6,7 @@ import hexlet.code.dto.Label.LabelCreateDTO;
 import hexlet.code.dto.Label.LabelUpdateDTO;
 import hexlet.code.util.TestDataFactory;
 import hexlet.code.repository.LabelRepository;
+import hexlet.code.mapper.LabelMapper;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,9 @@ class LabelControllerTest {
 
     @Autowired
     private LabelRepository labelRepository;
+
+    @Autowired
+    private LabelMapper labelMapper;
 
     @AfterEach
     void cleanup() {
@@ -92,6 +96,8 @@ class LabelControllerTest {
                 .content(objectMapper.writeValueAsString(label2)))
                 .andExpect(status().isCreated());
 
+        var expected = labelMapper.toResponseDTOList(labelRepository.findAll());
+
         String response = mockMvc.perform(get("/api/labels")
                 .with(jwt()))
                 .andExpect(status().isOk())
@@ -99,10 +105,8 @@ class LabelControllerTest {
                 .getResponse()
                 .getContentAsString();
 
-        assertThatJson(response)
-                .inPath("$..name")
-                .isArray()
-                .contains(label1.getName(), label2.getName());
+        String expectedJson = objectMapper.writeValueAsString(expected);
+        assertThatJson(response).isEqualTo(expectedJson);
     }
 
     @Test
