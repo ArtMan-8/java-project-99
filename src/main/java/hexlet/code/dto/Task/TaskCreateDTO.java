@@ -1,5 +1,6 @@
 package hexlet.code.dto.Task;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -10,6 +11,7 @@ import java.util.Set;
 public class TaskCreateDTO {
     private Integer index;
 
+    @JsonProperty("assignee_id")
     private Long assigneeId;
 
     @NotBlank

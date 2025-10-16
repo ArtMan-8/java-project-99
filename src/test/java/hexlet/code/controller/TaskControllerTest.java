@@ -10,7 +10,7 @@ import hexlet.code.repository.TaskRepository;
 import hexlet.code.service.TaskService;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,7 +40,7 @@ class TaskControllerTest {
     @Autowired
     private TaskService taskService;
 
-    @AfterEach
+    @BeforeEach
     void cleanup() {
         taskRepository.deleteAll();
     }
