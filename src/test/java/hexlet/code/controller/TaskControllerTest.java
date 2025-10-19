@@ -10,6 +10,7 @@ import hexlet.code.repository.TaskRepository;
 import hexlet.code.service.TaskService;
 
 import org.junit.jupiter.api.Test;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -84,7 +85,6 @@ class TaskControllerTest {
 
     @Test
     void shouldGetAllTasks() throws Exception {
-        // подготовка данных
         var task1 = TestDataFactory.createValidTask("AllTasks #1");
         mockMvc.perform(post("/api/tasks")
                 .with(jwt())
@@ -193,7 +193,7 @@ class TaskControllerTest {
 
         TaskUpdateDTO updateTask = TestDataFactory.createValidTaskUpdate(
                 "Updated Task", "Updated content", "to_review");
-        updateTask.setTitle("");
+        updateTask.setTitle(JsonNullable.of(""));
 
         mockMvc.perform(put("/api/tasks/" + taskId)
                 .with(jwt())
@@ -217,7 +217,7 @@ class TaskControllerTest {
                 .andExpect(status().isUnauthorized());
 
         TaskUpdateDTO updateTask = new TaskUpdateDTO();
-        updateTask.setTitle("Updated Task");
+        updateTask.setTitle(JsonNullable.of("Updated Task"));
         mockMvc.perform(put("/api/tasks/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(updateTask)))
@@ -234,7 +234,7 @@ class TaskControllerTest {
                 .andExpect(status().isNotFound());
 
         TaskUpdateDTO updateTask = new TaskUpdateDTO();
-        updateTask.setTitle("Updated Task");
+        updateTask.setTitle(JsonNullable.of("Updated Task"));
 
         mockMvc.perform(put("/api/tasks/999")
                 .with(jwt())
@@ -286,7 +286,7 @@ class TaskControllerTest {
         Long taskId = objectMapper.readTree(response).get("id").asLong();
 
         TaskUpdateDTO updateTask = new TaskUpdateDTO();
-        updateTask.setTaskLabelIds(java.util.Set.of(2L, 3L, 4L));
+        updateTask.setTaskLabelIds(JsonNullable.of(java.util.Set.of(2L, 3L, 4L)));
 
         String updateResponse = mockMvc.perform(put("/api/tasks/" + taskId)
                 .with(jwt())

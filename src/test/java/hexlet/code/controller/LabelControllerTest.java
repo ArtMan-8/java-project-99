@@ -10,6 +10,7 @@ import hexlet.code.mapper.LabelMapper;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -188,7 +189,7 @@ class LabelControllerTest {
         Long labelId = objectMapper.readTree(createResponse).get("id").asLong();
 
         LabelUpdateDTO updateLabel = TestDataFactory.createValidLabelUpdate("Feature");
-        updateLabel.setName("");
+        updateLabel.setName(JsonNullable.of(""));
 
         mockMvc.perform(put("/api/labels/" + labelId)
                 .with(jwt())
@@ -209,7 +210,7 @@ class LabelControllerTest {
                 .andExpect(status().isUnauthorized());
 
         LabelUpdateDTO updateLabel = new LabelUpdateDTO();
-        updateLabel.setName("Updated Label");
+        updateLabel.setName(JsonNullable.of("Updated Label"));
         mockMvc.perform(put("/api/labels/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(updateLabel)))
@@ -226,7 +227,7 @@ class LabelControllerTest {
                 .andExpect(status().isNotFound());
 
         LabelUpdateDTO updateLabel = new LabelUpdateDTO();
-        updateLabel.setName("Updated Label");
+        updateLabel.setName(JsonNullable.of("Updated Label"));
 
         mockMvc.perform(put("/api/labels/999")
                 .with(jwt())

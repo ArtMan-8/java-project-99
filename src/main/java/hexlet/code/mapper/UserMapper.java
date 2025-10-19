@@ -6,15 +6,21 @@ import hexlet.code.dto.User.UserUpdateDTO;
 import hexlet.code.model.User;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.ReportingPolicy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+@Mapper(
+    uses = {JsonNullableMapper.class, ReferenceMapper.class},
+    componentModel = MappingConstants.ComponentModel.SPRING,
+    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
+    unmappedTargetPolicy = ReportingPolicy.IGNORE
+)
 public abstract class UserMapper {
 
     @Autowired
@@ -24,14 +30,8 @@ public abstract class UserMapper {
 
     public abstract List<UserResponseDTO> toResponseDTOList(List<User> users);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
     public abstract User toEntity(UserCreateDTO userCreateDTO);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
     public abstract void updateEntity(UserUpdateDTO userUpdateDTO, @MappingTarget User user);
 
     @AfterMapping
@@ -43,8 +43,8 @@ public abstract class UserMapper {
 
     @AfterMapping
     protected void afterUpdate(UserUpdateDTO dto, @MappingTarget User user) {
-        if (dto.getPassword() != null) {
-            user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        if (dto.getPassword() != null && dto.getPassword().isPresent()) {
+            user.setPassword(passwordEncoder.encode(dto.getPassword().get()));
         }
     }
 }

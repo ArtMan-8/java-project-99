@@ -29,6 +29,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-devtools")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13")
     implementation("org.mapstruct:mapstruct:1.6.3")
+    implementation("org.openapitools:jackson-databind-nullable:0.2.7")
     implementation("org.postgresql:postgresql")
 
     runtimeOnly("com.h2database:h2")

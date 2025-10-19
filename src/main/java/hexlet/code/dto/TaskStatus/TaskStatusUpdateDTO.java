@@ -1,13 +1,14 @@
 package hexlet.code.dto.TaskStatus;
 
+import org.openapitools.jackson.nullable.JsonNullable;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
 public class TaskStatusUpdateDTO {
     @Size(min = 1)
-    private String name;
+    private JsonNullable<String> name;
 
     @Size(min = 1)
-    private String slug;
+    private JsonNullable<String> slug;
 }

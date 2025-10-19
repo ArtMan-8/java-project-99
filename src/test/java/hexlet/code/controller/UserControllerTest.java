@@ -10,6 +10,7 @@ import hexlet.code.repository.UserRepository;
 import hexlet.code.util.TestDataFactory;
 
 import org.junit.jupiter.api.Test;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -175,7 +176,7 @@ class UserControllerTest {
         Long userId = objectMapper.readTree(createResponse).get("id").asLong();
 
         UserUpdateDTO updateUser = TestDataFactory.createValidUserUpdate("Jane", "Smith");
-        updateUser.setEmail("invalid-email");
+        updateUser.setEmail(JsonNullable.of("invalid-email"));
 
         mockMvc.perform(put("/api/users/" + userId)
                 .with(jwt().jwt(jwt -> jwt.subject("testuser@example.com")))

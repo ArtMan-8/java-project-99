@@ -3,23 +3,24 @@ package hexlet.code.dto.Task;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import org.openapitools.jackson.nullable.JsonNullable;
 
 import java.util.Set;
 
 @Data
 public class TaskUpdateDTO {
-    private Integer index;
+    private JsonNullable<Integer> index;
 
     @JsonProperty("assignee_id")
-    private Long assigneeId;
+    private JsonNullable<Long> assigneeId;
 
     @Size(min = 1)
-    private String title;
+    private JsonNullable<String> title;
 
-    private String content;
+    private JsonNullable<String> content;
 
     @Size(min = 1)
-    private String status;
+    private JsonNullable<String> status;
 
-    private Set<Long> taskLabelIds;
+    private JsonNullable<Set<Long>> taskLabelIds;
 }

@@ -30,7 +30,7 @@ import java.util.Set;
 @Entity
 @Table(name = "tasks")
 @EntityListeners(AuditingEntityListener.class)
-public class Task {
+public class Task implements BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include

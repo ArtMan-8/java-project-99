@@ -1,5 +1,7 @@
 package hexlet.code.util;
 
+import org.openapitools.jackson.nullable.JsonNullable;
+
 import hexlet.code.dto.Auth.AuthRequestDTO;
 import hexlet.code.dto.Label.LabelCreateDTO;
 import hexlet.code.dto.Label.LabelUpdateDTO;
@@ -9,6 +11,7 @@ import hexlet.code.dto.TaskStatus.TaskStatusCreateDTO;
 import hexlet.code.dto.TaskStatus.TaskStatusUpdateDTO;
 import hexlet.code.dto.User.UserCreateDTO;
 import hexlet.code.dto.User.UserUpdateDTO;
+
 
 public class TestDataFactory {
 
@@ -54,30 +57,30 @@ public class TestDataFactory {
 
     public static TaskUpdateDTO createValidTaskUpdate(String title, String content, String status) {
         TaskUpdateDTO task = new TaskUpdateDTO();
-        task.setTitle(title);
-        task.setContent(content);
-        task.setStatus(status);
-        task.setTaskLabelIds(java.util.Set.of(1L));
+        task.setTitle(JsonNullable.of(title));
+        task.setContent(JsonNullable.of(content));
+        task.setStatus(JsonNullable.of(status));
+        task.setTaskLabelIds(JsonNullable.of(java.util.Set.of(1L)));
         return task;
     }
 
     public static LabelUpdateDTO createValidLabelUpdate(String name) {
         LabelUpdateDTO label = new LabelUpdateDTO();
-        label.setName(name);
+        label.setName(JsonNullable.of(name));
         return label;
     }
 
     public static TaskStatusUpdateDTO createValidTaskStatusUpdate(String name, String slug) {
         TaskStatusUpdateDTO taskStatus = new TaskStatusUpdateDTO();
-        taskStatus.setName(name);
-        taskStatus.setSlug(slug);
+        taskStatus.setName(JsonNullable.of(name));
+        taskStatus.setSlug(JsonNullable.of(slug));
         return taskStatus;
     }
 
     public static UserUpdateDTO createValidUserUpdate(String firstName, String lastName) {
         UserUpdateDTO user = new UserUpdateDTO();
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
+        user.setFirstName(JsonNullable.of(firstName));
+        user.setLastName(JsonNullable.of(lastName));
         return user;
     }
 }

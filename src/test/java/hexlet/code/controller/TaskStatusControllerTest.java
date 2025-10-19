@@ -10,6 +10,7 @@ import hexlet.code.mapper.TaskStatusMapper;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -112,8 +113,8 @@ class TaskStatusControllerTest {
         Long taskStatusId = objectMapper.readTree(createResponse).get("id").asLong();
 
         TaskStatusUpdateDTO taskStatus = new TaskStatusUpdateDTO();
-        taskStatus.setName("Обновленный статус");
-        taskStatus.setSlug("updated_status");
+        taskStatus.setName(JsonNullable.of("Обновленный статус"));
+        taskStatus.setSlug(JsonNullable.of("updated_status"));
 
         String response = mockMvc.perform(put("/api/task_statuses/" + taskStatusId)
                 .with(jwt())
@@ -180,7 +181,7 @@ class TaskStatusControllerTest {
 
         TaskStatusUpdateDTO updateTaskStatus = TestDataFactory.createValidTaskStatusUpdate(
                 "Обновленный статус", "updated_status");
-        updateTaskStatus.setName("");
+        updateTaskStatus.setName(JsonNullable.of(""));
 
         mockMvc.perform(put("/api/task_statuses/" + statusId)
                 .with(jwt())

@@ -22,7 +22,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "labels")
 @EntityListeners(AuditingEntityListener.class)
-public class Label {
+public class Label implements BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include

@@ -1,5 +1,6 @@
 package hexlet.code.dto.User;
 
+import org.openapitools.jackson.nullable.JsonNullable;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -7,14 +8,14 @@ import lombok.Data;
 @Data
 public class UserUpdateDTO {
     @Email
-    private String email;
+    private JsonNullable<String> email;
 
     @Size(min = 1)
-    private String firstName;
+    private JsonNullable<String> firstName;
 
     @Size(min = 1)
-    private String lastName;
+    private JsonNullable<String> lastName;
 
     @Size(min = 3)
-    private String password;
+    private JsonNullable<String> password;
 }
