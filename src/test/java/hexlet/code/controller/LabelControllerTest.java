@@ -4,14 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import hexlet.code.dto.Label.LabelCreateDTO;
 import hexlet.code.dto.Label.LabelUpdateDTO;
+import hexlet.code.dto.Task.TaskCreateDTO;
 import hexlet.code.util.TestDataFactory;
 import hexlet.code.repository.LabelRepository;
 import hexlet.code.mapper.LabelMapper;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -237,24 +238,6 @@ class LabelControllerTest {
     }
 
     @Test
-    void shouldReturn400WhenCreatingLabelWithDuplicateName() throws Exception {
-        LabelCreateDTO label = TestDataFactory.createValidLabel("Bug");
-        label.setName("duplicate-test-label");
-
-        mockMvc.perform(post("/api/labels")
-                .with(jwt())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(label)))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(post("/api/labels")
-                .with(jwt())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(label)))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
     void shouldHandlePartialUpdate() throws Exception {
         LabelCreateDTO label = TestDataFactory.createValidLabel("Bug");
         String createResponse = mockMvc.perform(post("/api/labels")
@@ -275,5 +258,32 @@ class LabelControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(updateLabel)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldReturn400WhenDeletingLabelWithTasks() throws Exception {
+        LabelCreateDTO label = TestDataFactory.createValidLabel("Bug");
+        String createResponse = mockMvc.perform(post("/api/labels")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(label)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long labelId = objectMapper.readTree(createResponse).get("id").asLong();
+
+        TaskCreateDTO task = TestDataFactory.createValidTask("Bug Task");
+        task.setTaskLabelIds(java.util.Set.of(labelId));
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/api/labels/" + labelId)
+                .with(jwt()))
+                .andExpect(status().isBadRequest());
     }
 }

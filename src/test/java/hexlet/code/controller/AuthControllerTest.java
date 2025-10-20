@@ -73,4 +73,20 @@ class AuthControllerTest {
                 )))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void shouldReturn401WithWrongPassword() throws Exception {
+        mockMvc.perform(post("/api/users")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(TestDataFactory.createValidUser("wrongpass@example.com"))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(
+                    TestDataFactory.createAuthRequest("wrongpass@example.com", "wrongpassword")
+                )))
+                .andExpect(status().isUnauthorized());
+    }
 }

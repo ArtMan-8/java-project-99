@@ -10,8 +10,8 @@ import hexlet.code.repository.TaskRepository;
 import hexlet.code.service.TaskService;
 
 import org.junit.jupiter.api.Test;
-import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -304,5 +304,129 @@ class TaskControllerTest {
         assertThatJson(updateResponse)
                 .node("taskLabelIds").isArray()
                 .contains(2, 3, 4);
+    }
+
+    @Test
+    void shouldFilterTasksByTitle() throws Exception {
+        TaskCreateDTO task1 = TestDataFactory.createValidTask("Alpha Task");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task1)))
+                .andExpect(status().isCreated());
+
+        TaskCreateDTO task2 = TestDataFactory.createValidTask("Beta Task");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task2)))
+                .andExpect(status().isCreated());
+
+        String response = mockMvc.perform(get("/api/tasks?titleCont=Alpha")
+                .with(jwt()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThatJson(response).isArray().hasSize(1);
+        assertThatJson(response).node("[0].title").isString().isEqualTo("Alpha Task");
+    }
+
+
+    @Test
+    void shouldFilterTasksByStatus() throws Exception {
+        TaskCreateDTO task1 = TestDataFactory.createValidTask("Draft Task");
+        task1.setStatus("draft");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task1)))
+                .andExpect(status().isCreated());
+
+        TaskCreateDTO task2 = TestDataFactory.createValidTask("Review Task");
+        task2.setStatus("to_review");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task2)))
+                .andExpect(status().isCreated());
+
+        String response = mockMvc.perform(get("/api/tasks?status=draft")
+                .with(jwt()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThatJson(response).isArray().hasSize(1);
+        assertThatJson(response).node("[0].status").isString().isEqualTo("draft");
+    }
+
+    @Test
+    void shouldFilterTasksByLabel() throws Exception {
+        TaskCreateDTO task1 = TestDataFactory.createValidTask("Bug Task");
+        task1.setTaskLabelIds(java.util.Set.of(1L));
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task1)))
+                .andExpect(status().isCreated());
+
+        TaskCreateDTO task2 = TestDataFactory.createValidTask("Feature Task");
+        task2.setTaskLabelIds(java.util.Set.of(2L));
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task2)))
+                .andExpect(status().isCreated());
+
+        String response = mockMvc.perform(get("/api/tasks?labelId=1")
+                .with(jwt()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThatJson(response).isArray().hasSize(1);
+        assertThatJson(response).node("[0].title").isString().isEqualTo("Bug Task");
+    }
+
+    @Test
+    void shouldFilterTasksByCombinedFilters() throws Exception {
+        TaskCreateDTO task1 = TestDataFactory.createValidTask("Alpha Draft");
+        task1.setStatus("draft");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task1)))
+                .andExpect(status().isCreated());
+
+        TaskCreateDTO task2 = TestDataFactory.createValidTask("Alpha Review");
+        task2.setStatus("to_review");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task2)))
+                .andExpect(status().isCreated());
+
+        TaskCreateDTO task3 = TestDataFactory.createValidTask("Beta Draft");
+        task3.setStatus("draft");
+        mockMvc.perform(post("/api/tasks")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(task3)))
+                .andExpect(status().isCreated());
+
+        String response = mockMvc.perform(get("/api/tasks?titleCont=Alpha&status=draft")
+                .with(jwt()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThatJson(response).isArray().hasSize(1);
+        assertThatJson(response).node("[0].title").isString().isEqualTo("Alpha Draft");
+        assertThatJson(response).node("[0].status").isString().isEqualTo("draft");
     }
 }

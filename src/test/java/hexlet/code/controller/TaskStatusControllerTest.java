@@ -10,8 +10,8 @@ import hexlet.code.mapper.TaskStatusMapper;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -256,5 +256,40 @@ class TaskStatusControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(taskStatus)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn404WhenUpdatingNonExistentTaskStatus() throws Exception {
+        TaskStatusUpdateDTO updateTaskStatus = TestDataFactory.createValidTaskStatusUpdate(
+                "Обновленный статус", "updated_status");
+
+        mockMvc.perform(put("/api/task_statuses/999")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateTaskStatus)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldHandlePartialUpdate() throws Exception {
+        TaskStatusCreateDTO createTaskStatus = TestDataFactory.createValidTaskStatus("Тестовый статус", "test_status");
+        String createResponse = mockMvc.perform(post("/api/task_statuses")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createTaskStatus)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long taskStatusId = objectMapper.readTree(createResponse).get("id").asLong();
+
+        TaskStatusUpdateDTO updateTaskStatus = new TaskStatusUpdateDTO();
+
+        mockMvc.perform(put("/api/task_statuses/" + taskStatusId)
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateTaskStatus)))
+                .andExpect(status().isOk());
     }
 }

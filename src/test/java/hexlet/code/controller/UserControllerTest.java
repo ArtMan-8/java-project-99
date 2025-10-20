@@ -10,8 +10,8 @@ import hexlet.code.repository.UserRepository;
 import hexlet.code.util.TestDataFactory;
 
 import org.junit.jupiter.api.Test;
-import org.openapitools.jackson.nullable.JsonNullable;
 import org.junit.jupiter.api.BeforeEach;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -218,5 +218,42 @@ class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(user)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn404WhenGettingNonExistentUser() throws Exception {
+        mockMvc.perform(get("/api/users/999")
+                .with(jwt()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldUpdatePasswordSuccessfully() throws Exception {
+        UserCreateDTO user = TestDataFactory.createValidUser("passwordtest@example.com");
+        String createResponse = mockMvc.perform(post("/api/users")
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(user)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        Long userId = objectMapper.readTree(createResponse).get("id").asLong();
+
+        UserUpdateDTO updateUser = new UserUpdateDTO();
+        updateUser.setPassword(JsonNullable.of("newpassword123"));
+
+        mockMvc.perform(put("/api/users/" + userId)
+                .with(jwt().jwt(jwt -> jwt.subject("passwordtest@example.com")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateUser)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(
+                    TestDataFactory.createAuthRequest("passwordtest@example.com", "newpassword123"))))
+                .andExpect(status().isOk());
     }
 }
